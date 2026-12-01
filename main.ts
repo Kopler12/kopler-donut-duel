@@ -2,7 +2,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 // Donut Duel: The 1 kg High-Protein Recipe
 // Writes the complete donut recipe to /output/entry.txt.
-// Gate: UTF-8 text of 1 to 1000 characters.
+// Gate: UTF-8 text of 1 to 1000 characters (see GATE_MAX_CHARS below).
+// The recipe string is the entry itself: dough, method, toppings, tips.
+
+const OUTPUT_DIR = "/output";
+const OUTPUT_FILE = `${OUTPUT_DIR}/entry.txt`;
+const GATE_MIN_CHARS = 1;
+const GATE_MAX_CHARS = 1000;
 
 const recipe = `THE 1 KG HIGH-PROTEIN DONUT - soft, golden, never greasy. Makes 36 donuts.
 
@@ -17,6 +23,15 @@ TOPPINGS: (1) Vanilla glaze: 200 g icing sugar + 3 tbsp milk + 1 tsp vanilla. (2
 
 3 FAIL-PROOF TIPS: (1) Keep oil at 175-180 C with a thermometer - cool oil makes greasy donuts. (2) Never over-proof: if the poke dent stays, fry now; over-proofed donuts collapse. (3) Fry in small batches; drain on a rack, not paper, so steam escapes and the crust stays crisp.`;
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", recipe, "utf8");
-console.log(`Wrote /output/entry.txt (${recipe.length} characters)`);
+// Validates the recipe against the competition gate and writes it out.
+// Kept as a function so the entry point stays a single readable call.
+function writeEntry(text: string): void {
+  if (text.length < GATE_MIN_CHARS || text.length > GATE_MAX_CHARS) {
+    throw new Error(`Recipe is ${text.length} characters; gate is ${GATE_MIN_CHARS}-${GATE_MAX_CHARS}.`);
+  }
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(OUTPUT_FILE, text, "utf8");
+  console.log(`Wrote ${OUTPUT_FILE} (${text.length} characters)`);
+}
+
+writeEntry(recipe);
